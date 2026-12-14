@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: teradata-mcp-server
+  labels:
+    app.kubernetes.io/name: teradata-mcp-server
+spec:
+  # ClusterIP keeps the server private to the cluster. Expose it through an
+  # Ingress (see ingress.example.yaml) so that TLS is terminated in front of it.
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: teradata-mcp-server
+  ports:
+    - name: http
+      port: 8001
+      targetPort: http
+      protocol: TCP

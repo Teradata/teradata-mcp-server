@@ -17,7 +17,7 @@ As an indication, base software fits in a 500MB container image, and takes the s
 
 The tested and supported OS are Linux, Windows and MacOS.
 
-You can find a [simple deployment example on AWS here](../../examples/server-deployment/quickstart-aws.md).
+You can find a [simple deployment example on AWS here](../../examples/server-deployment/quickstart-aws.md), and deployment examples for [Kubernetes](../../examples/server-deployment/quickstart-kubernetes.md) and [Azure (Container Apps or AKS)](../../examples/server-deployment/quickstart-azure.md).
 
 ## 🤔 Which Installation Method?
 
