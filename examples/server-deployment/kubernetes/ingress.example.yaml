@@ -1,0 +1,32 @@
+# OPTIONAL - an example Ingress that terminates TLS in front of the MCP server.
+#
+# Assumes the ingress-nginx controller and a TLS Secret (for example issued by
+# cert-manager). Adapt "ingressClassName", the annotations and the host to your
+# controller. MCP over streamable-http can use long-lived streaming responses,
+# so proxy buffering is turned off and the read timeout is raised.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: teradata-mcp-server
+  namespace: teradata-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp.example.com
+      secretName: teradata-mcp-server-tls
+  rules:
+    - host: mcp.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: teradata-mcp-server
+                port:
+                  name: http
