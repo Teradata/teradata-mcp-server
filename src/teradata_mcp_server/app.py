@@ -83,6 +83,48 @@ def _quote_table_ref(db_name: str, tbl_name: str) -> str:
     return _quote_identifier(tbl_name)
 
 
+def _escape_sql_string(value: str) -> str:
+    """Escape embedded single quotes for insertion inside a single-quoted SQL literal."""
+    return value.replace("'", "''")
+
+
+def _format_yaml_sql(
+    sql: str, param_defs: dict[str, Any], kwargs: dict[str, Any]
+) -> tuple[str, dict[str, Any]]:
+    """Safely substitute {param} placeholders in YAML-defined SQL templates."""
+    if "{" not in sql:
+        return sql, kwargs
+
+    format_keys = set(re.findall(r"\{(\w+)\}", sql))
+    db_name = kwargs.get("database_name") or ""
+    tbl_name = kwargs.get("table_name") or ""
+    fmt: dict[str, Any] = {}
+
+    for key in format_keys:
+        if key == "table_ref":
+            fmt[key] = _quote_table_ref(str(db_name), str(tbl_name))
+            continue
+
+        raw_val = kwargs.get(key)
+        val_str = "" if raw_val is None else str(raw_val)
+        param_meta = param_defs.get(key, {}) if isinstance(param_defs, dict) else {}
+        type_hint = str(param_meta.get("type_hint", "str")).strip().lower()
+
+        if f"'{{{key}}}'" in sql:
+            fmt[key] = _escape_sql_string(val_str)
+        elif type_hint in ("int", "integer"):
+            fmt[key] = str(int(raw_val))
+        else:
+            fmt[key] = _quote_identifier(val_str)
+
+    if "table_ref" in format_keys:
+        format_keys.update({"database_name", "table_name"})
+
+    formatted_sql = sql.format_map(fmt)
+    bind_kwargs = {k: v for k, v in kwargs.items() if k not in format_keys}
+    return formatted_sql, bind_kwargs
+
+
 def _annotations_for(tool_name: str) -> ToolAnnotations | None:
     if tool_name in _TOOL_ANNOTATIONS:
         return _TOOL_ANNOTATIONS[tool_name]
@@ -995,24 +1037,8 @@ def create_mcp_app(settings: Settings):
         # Create the handler function (like handle_* functions)
         def handler(conn: Connection, tool_name=None, **kwargs):
             """Custom YAML-defined query tool handler."""
-            sql = tool["sql"]
-            # Support Python format-string style {param} for identifier substitution (e.g. table names,
-            # which cannot be SQLAlchemy bind parameters). When {…} placeholders are detected, format
-            # the SQL template first; otherwise fall through to :param bind-parameter style.
-            if "{" in sql:
-                db_name = kwargs.get("database_name") or ""
-                tbl_name = kwargs.get("table_name") or ""
-                fmt = {k: (v if v is not None else "") for k, v in kwargs.items()}
-                fmt["table_ref"] = _quote_table_ref(db_name, tbl_name)
-                format_keys = set(re.findall(r"\{(\w+)\}", sql))
-                # table_ref is a synthetic key built from database_name + table_name; exclude both
-                # source params when table_ref was used, so they aren't passed as SQL bind params.
-                if "table_ref" in format_keys:
-                    format_keys.update({"database_name", "table_name"})
-                sql = sql.format_map(fmt)
-                bind_kwargs = {k: v for k, v in kwargs.items() if k not in format_keys}
-                return td.handle_base_readQuery(conn, sql, tool_name=tool_name or name, **bind_kwargs)
-            return td.handle_base_readQuery(conn, sql, tool_name=tool_name or name, **kwargs)
+            sql, bind_kwargs = _format_yaml_sql(tool["sql"], param_defs, kwargs)
+            return td.handle_base_readQuery(conn, sql, tool_name=tool_name or name, **bind_kwargs)
 
         # Set metadata on the handler
         handler.__name__ = f"handle_{name}"
