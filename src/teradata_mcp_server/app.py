@@ -71,6 +71,18 @@ _PREFIX_ANNOTATIONS: dict[str, ToolAnnotations] = {
 }
 
 
+def _quote_identifier(value: str) -> str:
+    """Double-quote a Teradata SQL identifier, doubling embedded double quotes."""
+    return '"' + value.replace('"', '""') + '"'
+
+
+def _quote_table_ref(db_name: str, tbl_name: str) -> str:
+    """Format an optional database and table name as separately quoted identifiers."""
+    if db_name:
+        return f"{_quote_identifier(db_name)}.{_quote_identifier(tbl_name)}"
+    return _quote_identifier(tbl_name)
+
+
 def _annotations_for(tool_name: str) -> ToolAnnotations | None:
     if tool_name in _TOOL_ANNOTATIONS:
         return _TOOL_ANNOTATIONS[tool_name]
@@ -991,7 +1003,7 @@ def create_mcp_app(settings: Settings):
                 db_name = kwargs.get("database_name") or ""
                 tbl_name = kwargs.get("table_name") or ""
                 fmt = {k: (v if v is not None else "") for k, v in kwargs.items()}
-                fmt["table_ref"] = f"{db_name}.{tbl_name}" if db_name else tbl_name
+                fmt["table_ref"] = _quote_table_ref(db_name, tbl_name)
                 format_keys = set(re.findall(r"\{(\w+)\}", sql))
                 # table_ref is a synthetic key built from database_name + table_name; exclude both
                 # source params when table_ref was used, so they aren't passed as SQL bind params.
