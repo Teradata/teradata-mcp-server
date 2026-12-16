@@ -77,9 +77,16 @@ def _quote_identifier(value: str) -> str:
 
 
 def _quote_table_ref(db_name: str, tbl_name: str) -> str:
-    """Format an optional database and table name as separately quoted identifiers."""
+    """Format an optional database and table name as separately quoted identifiers.
+
+    Supports callers that pass a qualified ``db.table`` string in ``table_name``
+    with ``database_name`` omitted by splitting once on ``.`` and quoting each part.
+    """
     if db_name:
         return f"{_quote_identifier(db_name)}.{_quote_identifier(tbl_name)}"
+    if "." in tbl_name:
+        db_part, tbl_part = tbl_name.split(".", 1)
+        return f"{_quote_identifier(db_part)}.{_quote_identifier(tbl_part)}"
     return _quote_identifier(tbl_name)
 
 
