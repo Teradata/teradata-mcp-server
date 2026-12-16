@@ -192,7 +192,7 @@ The MCP specification deprecated HTTP+SSE in the `2025-03-26` release. FastMCP v
 
 2. **Remove SSE from the transport enum** in `config/__init__.py` and the CLI argument validation in `server.py`.
 
-3. **Update documentation and Docker Compose** — remove SSE examples; replace with `streamable-http` equivalents.
+3. **Update documentation** to replace SSE examples with `streamable-http` equivalents.
 
 4. **Migration notice** — add a deprecation warning in v3.x release notes and/or a startup warning if SSE is configured, pointing users to streamable-http.
 

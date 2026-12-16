@@ -15,7 +15,7 @@ Before starting, ensure you have:
    - [Get a free sandbox](https://www.teradata.com/getting-started/demos/clearscape-analytics) if needed
 
 2. **Required Software**
-   - [Docker and Docker Compose](https://docs.docker.com/get-docker/) installed
+   - [uv](https://docs.astral.sh/uv/) for running the REST proxy
    - [Git](https://git-scm.com/downloads) for cloning the repository
    - [Python 3.11+](https://www.python.org/downloads/)
 
@@ -42,13 +42,6 @@ export MCPO_API_KEY=top-secret
 
 # Start the REST interface
 uvx mcpo --port 8002 --api-key "top-secret" -- uvx teradata-mcp-server
-```
-
-Alternatively, you can use Docker instead of uv:
-
-```bash
-# Start the REST interface
-docker compose --profile rest up
 ```
 
 You should see:
@@ -129,7 +122,6 @@ Not all models work well with MCP tools and resources, start with state-of-the a
 **REST server not starting?**
 - Check your `DATABASE_URI` format: `teradata://user:pass@host:1025/database`
 - Verify port 8002 isn't in use: `lsof -i :8002`
-- Ensure Docker is running and you're in the correct directory
 
 **Open WebUI can't connect to tools?**
 - Verify the REST server is running at http://localhost:8002/docs
