@@ -364,33 +364,6 @@ teradata://user:pass@host:1025/db?LOGMECH=TD2&charset=UTF8
 teradata://user:p%40ssw0rd@host:1025/database
 ```
 
-## 🐳 Docker Configuration
-
-### Environment Variables
-
-```dockerfile
-# Dockerfile or docker-compose.yml
-environment:
-  - DATABASE_URI=teradata://user:pass@host:1025/db
-  - PROFILE=dataScientist
-  - MCP_TRANSPORT=streamable-http
-  - MCP_PORT=8001
-  - LOGGING_LEVEL=INFO
-```
-
-### Volume Mounts
-
-```yaml
-# docker-compose.yml
-services:
-  teradata-mcp:
-    build: .  # Build from source (no pre-built images available)
-    volumes:
-      - ./custom_objects.yml:/app/custom_objects.yml
-      - ./profiles.yml:/app/profiles.yml
-      - ./.env:/app/.env
-```
-
 ## 🔍 Logging & Debugging
 
 ### Log Levels
