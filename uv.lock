@@ -5025,14 +5025,14 @@ dev = [
 
 [[package]]
 name = "teradatagenai"
-version = "20.0.0.9"
+version = "20.0.0.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
     { name = "teradataml" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/27/d6/af2752991523e1b0c7093c90b6b4804a72936565633ffd005078c4d6ca8b/teradatagenai-20.0.0.9-py3-none-any.whl", hash = "sha256:1aada10835a909744e6445284d046439743fdb2ca3623c4d0c1f322f5a9003ef", size = 2935638, upload-time = "2026-08-25T06:04:04.192Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/ca/1bbea9ea49b1a12c8b349d7e4660cbf085b781dc48874e6f5faa6e1c393a/teradatagenai-20.0.0.10-py3-none-any.whl", hash = "sha256:ccf46ac9fa88bf19ada2d6bbabfab8c993f7b98258d54465b7ff522e915fef70", size = 2953853, upload-time = "2026-11-17T14:37:03.927Z" },
 ]
 
 [[package]]
