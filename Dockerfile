@@ -1,5 +1,5 @@
 # ┌────────────── Build stage ──────────────┐
-FROM --platform=linux/amd64 python:3.15-slim AS builder
+FROM --platform=linux/amd64 python:3.14-slim AS builder
 WORKDIR /app
 
 # Build arguments for optional modules
@@ -40,14 +40,14 @@ RUN if [ "$ENABLE_FS_MODULE" != "true" ]; then rm -rf /app/src/teradata_mcp_serv
 # └──────────── End build stage ────────────┘
 
 # ┌───────────── Runtime stage ─────────────┐
-FROM --platform=linux/amd64 python:3.15-slim
+FROM --platform=linux/amd64 python:3.14-slim
 WORKDIR /app
 
 # Create the user early
 RUN useradd --no-log-init --create-home appuser
 
 # Copy all files with correct ownership immediately
-COPY --from=builder --chown=appuser:appuser /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
+COPY --from=builder --chown=appuser:appuser /usr/local/lib/python3.14/site-packages /usr/local/lib/python3.14/site-packages
 COPY --from=builder --chown=appuser:appuser /usr/local/bin /usr/local/bin
 COPY --from=builder --chown=appuser:appuser /app /app
 RUN mkdir /app/logs && chown appuser:appuser /app/logs
@@ -57,7 +57,7 @@ USER appuser
 RUN chmod -R u+w /app/src
 
 
-ENV UV_PYTHON=/usr/local/bin/python3.15
+ENV UV_PYTHON=/usr/local/bin/python3.14
 ENV PYTHONUNBUFFERED=1
 ENV MCP_TRANSPORT=streamable-http
 ENV MCP_PATH=/mcp/
