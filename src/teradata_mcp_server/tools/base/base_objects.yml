@@ -150,8 +150,8 @@ base_tableAffinity:
         SELECT objectdatabasename AS DatabaseName, ObjectTableName AS TableName, QueryId
         FROM DBC.DBQLObjTbl
         WHERE Objecttype IN ('Tab', 'Viw')
-        AND ObjectTableName = '{table_name}'
-        AND objectdatabasename = '{database_name}'
+        AND ObjectTableName = :table_name
+        AND objectdatabasename = :database_name
         AND ObjectTableName IS NOT NULL
         AND ObjectColumnName IS NULL
         GROUP BY 1, 2, 3

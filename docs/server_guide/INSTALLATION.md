@@ -24,7 +24,7 @@ You can find a [simple deployment example on AWS here](../../examples/server-dep
 | Method | Best For | Pros | Cons | Setup Time |
 |--------|----------|------|------|------------|
 | **CLI Install** | System-wide command | Available everywhere, isolated | Requires uv/pipx | 2 min |
-| **Docker** | Production, REST API | Containerized, scalable | Requires Docker knowledge | 5 min |  
+| **Docker** | Container deployments | Containerized, scalable | Requires Docker knowledge | 5 min |
 | **pip + venv** | Traditional Python shops | Familiar workflow | Manual env management | 3 min |
 | **Source** | Contributors, Custom builds | Latest features | Requires dev setup | 10 min |
 
@@ -101,69 +101,34 @@ You can use Docker to run the MCP server in streamable-http mode.
 Docker requires building from the source repository since we currently don't publish pre-built images.
 
 ### Prerequisites
-- Docker and Docker Compose installed
+- Docker installed
 - Git
 
-### Clone and configure
+### Clone and build
 ```bash
 # Clone the repository
 git clone https://github.com/Teradata/teradata-mcp-server.git
 cd teradata-mcp-server
+docker build -t teradata-mcp-server:latest .
 ```
 
-**Optional configurations:**
-- Place `custom_objects.yml` in the project root to add custom tools
-- Modify `docker-compose.yml` for permanent environment changes (you can use environment variables at runtime)
+To include the optional Feature Store or Vector Store modules, pass `--build-arg ENABLE_FS_MODULE=true` or `--build-arg ENABLE_TDVS_MODULE=true` to `docker build`.
+
+To include custom tools, place `custom_objects.yml` in the project root before building the image.
 
 ### Run
-The server expects at least the Teradata URI string via the `DATABASE_URI` environment variable. You may:
-- update the `docker-compose.yaml` file or 
-- setup the environment variable with your system's connection details:
 
-```sh
-export DATABASE_URI=teradata://username:password@host:1025/databaseschema
-docker compose up
-```
-
-### Examples
+Set your Teradata connection string and start the container:
 
 ```bash
-# Set your database connection
 export DATABASE_URI="teradata://username:password@host:1025/database"
-
-# Build with optional modules (Feature Store, Vector Store)
-ENABLE_FS_MODULE=true ENABLE_TDVS_MODULE=true docker compose build
-docker compose up
-
-# Run with specific profile
-PROFILE=dba docker compose up
-
-# Combine options
-ENABLE_FS_MODULE=true ENABLE_TDVS_MODULE=true PROFILE=dataScientist docker compose build
-PROFILE=dataScientist docker compose up
-
-# Run in background (production)
-docker compose up -d
+docker run --rm --name teradata-mcp-server \
+  -e DATABASE_URI -p 127.0.0.1:8001:8001 teradata-mcp-server:latest
 ```
 
-The server will be available on port 8001 (or the value of the `PORT` environment variable).
+Connect to http://127.0.0.1:8001/mcp/. To select a profile, add `-e PROFILE=dba` before the image name.
 
-### REST Interface Option
-
-For integration with any tool that supports REST APIs, you can run the server with a REST interface using the "rest" profile:
-
-```sh
-# Set your API key for authentication
-export MCPO_API_KEY=top-secret
-export DATABASE_URI="teradata://username:password@host:1025/database"
-
-# Run with REST interface
-docker compose --profile rest up
-```
-
-This exposes your Teradata tools as OpenAPI-compatible REST endpoints at http://localhost:8002. View the documentation and test endpoints at http://localhost:8002/docs.
-
-You are now ready to connect your client. For details on how to set up client tools, refer to [Working with Clients](../client_guide/CLIENT_GUIDE.md)
+See [Working with Clients](../client_guide/CLIENT_GUIDE.md) for client setup or the [REST API guide](../client_guide/Rest_API.md) for OpenAPI integration.
 
 ## 🐍 Method 3: pip + venv (Traditional)
 
@@ -250,10 +215,7 @@ uv tool upgrade teradata-mcp-server
 ```
 
 ### Docker
-```bash
-docker pull ghcr.io/teradata/teradata-mcp-server:latest
-docker-compose down && docker-compose up -d
-```
+Pull the latest source changes, rebuild the image using the [Docker installation steps](#-method-2-docker-build-from-source), and recreate the container.
 
 ### pip
 ```bash
@@ -294,7 +256,7 @@ which python  # Should show .venv path
 
 For production deployments that serve multiple clients, you have two main options:
 
-1. **Docker deployment** - Containerized setup with automatic restarts (includes REST option)
+1. **Docker deployment** - Run the MCP server in a container
 2. **System service** - Background service using either:
    - **Direct execution** - `teradata-mcp-server` (after pip/uv install, recommended)
    - **uv-managed execution** - `uv run teradata-mcp-server` (with dependency management)
@@ -302,18 +264,6 @@ For production deployments that serve multiple clients, you have two main option
 For remote access, use the `streamable-http` transport protocol which communicates over HTTP.
 
 **Before you deploy**, define your security strategy and review the [security patterns we provide](SECURITY.md).
-
-### 🐳 Docker Production Setup
-
-If the server is using docker compose and you wish to have it automatically start on system reboot, add the following entry to the docker-compose.yaml file to either or both service entries (`teradata-mcp-server:`, `teradata-rest-server:`):
-
-```yaml
-services:
-  teradata-mcp-server:
-    build: .
-    image: teradata-mcp-server:latest
-    restart: always
-```
 
 ### ⚙️ System Service Setup
 

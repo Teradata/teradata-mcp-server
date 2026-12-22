@@ -34,9 +34,6 @@ uv run mypy src/
 # Run tests (requires a live Teradata connection)
 export DATABASE_URI="teradata://user:pass@host:1025/database"
 uv run python tests/integration/run_mcp_tests.py "uv run teradata-mcp-server"
-
-# Docker
-docker compose up teradata-mcp-server
 ```
 
 ## Architecture

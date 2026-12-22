@@ -8,8 +8,9 @@ ARG ENABLE_EVS_MODULE=false
 ARG ENABLE_TDVS_MODULE=false
 ARG ENABLE_TDML_MODULE=false
 
-# Copy essential files for dependency installation
+# Copy package metadata and source before installing dependencies
 COPY pyproject.toml uv.lock* README.md /app/
+COPY ./src /app/src
 
 # Install system dependencies and Python dependencies
 RUN apt-get update && \
@@ -20,10 +21,7 @@ RUN apt-get update && \
     UV_EXTRAS="" && \
     if [ "$ENABLE_FS_MODULE" = "true" ] || [ "$ENABLE_TDML_MODULE" = "true" ]; then UV_EXTRAS="$UV_EXTRAS --extra fs"; fi && \
     if [ "$ENABLE_EVS_MODULE" = "true" ] || [ "$ENABLE_TDVS_MODULE" = "true" ]; then UV_EXTRAS="$UV_EXTRAS --extra tdvs"; fi && \
-    uv sync $UV_EXTRAS
-
-# Copy source code before building
-COPY ./src /app/src
+    uv sync --locked $UV_EXTRAS
 
 # Build and install the package
 RUN uv build && \
@@ -49,7 +47,7 @@ WORKDIR /app
 RUN useradd --no-log-init --create-home appuser
 
 # Copy all files with correct ownership immediately
-COPY --from=builder --chown=appuser:appuser /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
+COPY --from=builder --chown=appuser:appuser /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
 COPY --from=builder --chown=appuser:appuser /usr/local/bin /usr/local/bin
 COPY --from=builder --chown=appuser:appuser /app /app
 RUN mkdir /app/logs && chown appuser:appuser /app/logs
@@ -59,10 +57,11 @@ USER appuser
 RUN chmod -R u+w /app/src
 
 
+ENV UV_PYTHON=/usr/local/bin/python3.15
 ENV PYTHONUNBUFFERED=1
 ENV MCP_TRANSPORT=streamable-http
 ENV MCP_PATH=/mcp/
 ENV MCP_HOST=0.0.0.0
 ENV MCP_PORT=8001
-CMD ["uv", "run", "teradata-mcp-server"]
+CMD ["uv", "run", "--no-sync", "teradata-mcp-server"]
 # └──────────── End runtime stage ──────────┘

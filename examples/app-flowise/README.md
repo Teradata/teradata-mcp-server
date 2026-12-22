@@ -6,40 +6,28 @@ Use this example to locally test Flowise and the Teradata MCP server with recomm
 Refer to the [Flowise client guide](../../docs/client_guide/Flowise_with_teradata_mcp_Guide.md) for walkthrough and screenshots.
 
 ## Prerequisites
-- Docker Engine with the compose plugin available locally
-- Teradata database connection details.
-- Optional: Enterprise Vector Store connection details: PEM certificate, access token and URI.
+
+- Docker
+- Teradata database connection details
 
 ## Quick start
-1. From the repo root run:
+
+1. Build the image from the repository root using the [Docker installation steps](../../docs/server_guide/INSTALLATION.md#-method-2-docker-build-from-source).
+2. Start both containers on a shared Docker network:
+
    ```bash
-   # Build the MCP serer docker image (set the ENABLE_FS_MODULE / ENABLE_TDVS_MODULE / ENABLE_TDML_MODULE environment variables to true to enable optional modules)
-   docker compose build
-   # Go to the Flowise stack directory (this) and set the configuration
-   cd examples/app-flowise    
-   cp env .env                
+   export DATABASE_URI="teradata://username:password@host:1025/database"
+   docker network create td-ai-stack
+   docker run -d --name teradata-mcp-server --network td-ai-stack \
+     -e DATABASE_URI teradata-mcp-server:latest
+   docker run -d --name flowise --network td-ai-stack \
+     -p 127.0.0.1:3000:3000 -v flowise-data:/root/.flowise \
+     flowiseai/flowise:latest
    ```
 
-1. Optional: Edit and update the `.env` file with your preferred configuration details. 
-   If you don't the Teradata connection details will be inherited from your current environment variables, at least the DATABASE_URI variable is required.
+3. Open Flowise at http://localhost:3000/.
 
-2. Launch the stack with docker compose (this will build MCP server image from `../Dockerfile`):
-:
-   ```bash
-   export DATABASE_URI=teradata://username:password@host:1025  # Optional - ignore if you have already defined it in your .env file or current profile
-   docker compose --env-file .env up  -d --remove-orphans
-   ```
-1. Optional: monitor the logs
-   ```bash
-   docker logs teradata-mcp-server -f
-   docker logs flowise -f
-   ```
-   When the services are ready, both containers report `healthy`, 
-
-
-5. Open Flowise at http://localhost:3000/.
-
-6. Quick Start
+4. Configure the agent
    1. Create an administrator account
    2. Click Agentflows>Add New
    3. Add an agent
@@ -49,11 +37,8 @@ Refer to the [Flowise client guide](../../docs/client_guide/Flowise_with_teradat
       4. Click "Refresh" and you should be able to see and select the tools under *Available Actions*
       5. Build your flow, save and select the chat icon on top-right to test.
 
-7. Shut down the stack:
+5. Remove the containers and their network:
    ```bash
-   docker compose down
+   docker rm -f flowise teradata-mcp-server
+   docker network rm td-ai-stack
    ```
-
-## Customisation hints
-- Edit `docker-compose.yaml` to change exposed ports, attach additional volumes, or swap container images.
-- The `env` file controls MCP transport options, Teradata connection pooling, and Flowise ports; adjust to match your infrastructure.
