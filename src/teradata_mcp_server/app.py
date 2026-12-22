@@ -95,9 +95,7 @@ def _escape_sql_string(value: str) -> str:
     return value.replace("'", "''")
 
 
-def _format_yaml_sql(
-    sql: str, param_defs: dict[str, Any], kwargs: dict[str, Any]
-) -> tuple[str, dict[str, Any]]:
+def _format_yaml_sql(sql: str, param_defs: dict[str, Any], kwargs: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """Safely substitute {param} placeholders in YAML-defined SQL templates."""
     if "{" not in sql:
         return sql, kwargs
@@ -112,7 +110,7 @@ def _format_yaml_sql(
             fmt[key] = _quote_table_ref(str(db_name), str(tbl_name))
             continue
 
-        raw_val = kwargs.get(key)
+        raw_val: Any = kwargs.get(key)
         val_str = "" if raw_val is None else str(raw_val)
         param_meta = param_defs.get(key, {}) if isinstance(param_defs, dict) else {}
         type_hint = str(param_meta.get("type_hint", "str")).strip().lower()

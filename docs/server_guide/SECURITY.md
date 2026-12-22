@@ -408,6 +408,12 @@ Place the MCP server behind NGINX for TLS termination and rate limiting; the app
 
 ## Dependency vulnerabilities
 
+### orjson (Feature Store extra)
+
+The optional Feature Store (`uv sync --extra fs` or Docker `ENABLE_FS_MODULE=true`) installs `orjson` through `tdfs4ds` and its dependencies. The versions in the lockfile are affected by multiple advisories, including [GHSA-gxwc-9pfr-x84p](https://github.com/advisories/GHSA-gxwc-9pfr-x84p) and [GHSA-x24x-6cph-g679](https://github.com/advisories/GHSA-x24x-6cph-g679), for which no upstream patch was listed as of 2026-12-22. Exposure depends on how installed dependencies process data; the dependency graph alone does not establish an exploitable path.
+
+Keep the Feature Store disabled when it is not needed. If it is enabled, restrict access to trusted clients and networks, assess the deployment's exposure, and monitor the advisories for compatible fixes. The default installation does not require `orjson` in the locked dependency graph. Verify installed wheel and container dependencies separately, since independently resolved dependencies may differ. Do not dismiss the alerts until all affected environments are fixed and verified.
+
 ### ChromaDB (Feature Store extra only)
 
 The optional Feature Store module (`uv sync --extra fs`, Docker `ENABLE_FS_MODULE=true`) pulls in `tdfs4ds`, which depends on `chromadb`. As of the current release, ChromaDB 1.5.9 is affected by [CVE-2026-45829](https://nvd.nist.gov/vuln/detail/CVE-2026-45829) (GHSA-f4j7-r4q5-qw2c): a pre-authentication remote code execution vulnerability in the ChromaDB server API when `trust_remote_code=true` is used on collection creation. No patched ChromaDB release is available yet ([chroma-core/chroma#6717](https://github.com/chroma-core/chroma/issues/6717)).
